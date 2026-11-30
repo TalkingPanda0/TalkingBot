@@ -652,6 +652,10 @@ export class ChatHandler {
         block: "end",
         inline: "nearest",
       });
+      if (image.naturalHeight > image.naturalWidth) {
+        image.style.maxWidth = "28px";
+        image.style.height = "auto";
+      }
     };
 
     image.src = url;
