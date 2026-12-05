@@ -22,6 +22,40 @@ declare module "botModule" {
     execute: (interaction: any) => Promise<void> | void;
   }
 
+  export interface UserData {
+    platform: string;
+    userId: string;
+    displayName: string;
+    color: string;
+  }
+
+  export interface User {
+    userId: string;
+    platform: string;
+    displayName: string;
+    color: string;
+    customName: string | null;
+    customColor: string | null;
+    xp: number;
+    lastSeenOnStream: Date | null;
+    lastSeen: Date | null;
+    chatTime: number | null;
+    watchTime: number | null;
+  }
+
+  export enum WatchTimeStatus {
+    Chat,
+    Stream,
+  }
+
+  export class UserManager {
+    public getUser(data: UserData): Promise<User>;
+
+    public tryGetUser(userId: string, platform: string): Promise<User | null>;
+
+    public getWatchTimeStatus(userId: string): WatchTimeStatus | null;
+  }
+
   export class Discord {
     public client: Client;
     public guildId: string;
@@ -70,6 +104,7 @@ declare module "botModule" {
 
     public database: DB;
     public moduleManager: ModuleManager;
+    public userManager: UserManager;
 
     public modtext: string;
     public setLatestSub(sub: latestSub): Promise<void>;
@@ -198,8 +233,11 @@ declare module "botModule" {
     // Runs when the stream ends. Doesn't run when the bot is restarted not during a stream.
     onStreamOffline(listener: Listener): void;
 
-
-    registerRoute(method: "GET" | "POST" | "PUT" | "DELETE", path: string, handler: RequestHandler): void;
+    registerRoute(
+      method: "GET" | "POST" | "PUT" | "DELETE",
+      path: string,
+      handler: RequestHandler,
+    ): void;
 
     bot: TalkingBot;
   }

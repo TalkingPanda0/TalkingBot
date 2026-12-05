@@ -67,7 +67,7 @@ export class UserManager {
       );
   }
 
-  async getUser(data: UserData): Promise<User> {
+  public async getUser(data: UserData): Promise<User> {
     return (
       (await this.tryGetUser(data.userId, data.platform)) ?? this.newUser(data)
     );
@@ -107,7 +107,7 @@ export class UserManager {
     return null;
   }
 
-  async tryGetUser(userId: string, platform: string): Promise<User | null> {
+  public async tryGetUser(userId: string, platform: string): Promise<User | null> {
     const platformId = this.bot.database.getPlatfromId(platform);
     const user = await this.bot.database.db.query.users.findFirst({
       where: {
