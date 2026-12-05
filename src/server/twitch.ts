@@ -139,15 +139,19 @@ export class Twitch {
         gif = gifs.match(/\d+-\d+\|\w+\|(\S*)/)?.at(1);
       }
 
+      const isUserMod = msg.userInfo.isMod || msg.userInfo.isBroadcaster;
+      const isUserVip = msg.userInfo.isVip || isUserMod;
+      const isUserSub = isUserVip || msg.userInfo.isSubscriber;
+
 
       this.bot.commandHandler.handleMessage({
         badges: this.getBadges(msg.userInfo),
         displayName: formatDisplayName(msg),
         userId: msg.userInfo.userId,
         color: getUserColor(msg.userInfo),
-        isUserMod: msg.userInfo.isMod,
-        isUserSub: msg.userInfo.isSubscriber,
-        isUserVip: msg.userInfo.isVip,
+        isUserMod,
+        isUserSub,
+        isUserVip,
         platform: "twitch",
         message: msg.text,
         emoteOffsets: msg.tags.get("emotes") ?? "",
