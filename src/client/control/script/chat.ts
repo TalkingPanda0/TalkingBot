@@ -1,4 +1,4 @@
-import { ChatControl, MessageData } from "../../../shared/types.ts";
+import { ChatControl, OverlayMessageData } from "../../../shared/types.ts";
 import { ChatHandler } from "../../script/chat.ts";
 
 declare global {
@@ -99,28 +99,22 @@ function sendMessage() {
     dropdownMenu.querySelectorAll('input[type="checkbox"]:checked'),
     (value: { value: string }) => badges.get(value.value),
   );
-  const message: MessageData = {
+  const message: OverlayMessageData = {
     badges: badgeList as string[],
     displayName: user,
     userId: user,
     color: color,
-    isUserMod: false,
     platform: platform,
     message: text,
-    isFirst: false,
     replyId: "twitch-",
-    isCommand: command,
-    id: `${Math.random().toString(36).substring(2)}`,
-    reply(message, replyToUser) {
-        
-    },
-    banUser(reason, duration) {
-        
-    },
-    emoteOffsets: "",
     highlightColor: null,
     highlightMessage: null,
-    timestamp: new Date(),
+    isAction: false,
+    isFake: true,
+    isCommand: command,
+    messageId: `${Math.random().toString(36).substring(2)}`,
+    emoteOffsets: "",
+    timestamp: Date.now(),
   };
   sendToControl({
     overlay: "chat",

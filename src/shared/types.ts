@@ -73,7 +73,7 @@ export type AlertEvent = Alert & {
 
 export type ChatControl = (
   | { target: "banUser" | "deleteMessage"; message: string }
-  | { target: "message"; message: MessageData }
+  | { target: "message"; message: OverlayMessageData }
   | { target: "refresh" }
 ) & { overlay: "chat" };
 
