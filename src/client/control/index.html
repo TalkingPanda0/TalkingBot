@@ -1,36 +1,97 @@
 <!doctype html>
 <html lang="en" data-bs-theme="auto">
   <head>
-    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Talkingbot Control</title>
     <style>
       body {
-        font-family: Arial, sans-serif;
-        padding: 5px;
+        color: #fff;
         background-color: #15171c;
-        color: white;
+        padding: 5px;
+        font-family: Arial, sans-serif;
       }
       .ql-snow * {
         background-color: #15171c !important;
       }
     </style>
+    <style>
+      .control {
+        height: 190px;
+        margin: 6px;
+        aspect-ratio: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        border: 4px solid #048ac7;
+        background-color: #27292f;
+        border-radius: 40px;
+        padding: 10px;
+        text-decoration: none;
+        color: white;
+
+        p {
+          text-align: center;
+          color: #048ac7;
+          font-weight: bold;
+        }
+
+        img {
+          width: 150px;
+          height: 150px;
+          object-fit: cover;
+        }
+      }
+      .control:hover {
+        background-color: #15171c;
+      }
+    </style>
+    <style id="dark-reader-style" type="text/css">
+      @media screen {
+        html {
+          -webkit-transition: -webkit-filter 300ms linear;
+        }
+      }
+    </style>
   </head>
-
   <body>
-    <a href="/control/chat">Control Chat</a>
-    <br />
-    <a href="/control/modtext">Control Moderator Text</a>
-    <br />
-    <a href="/control/command">Control Commands</a>
-    <br />
-    <a href="/control/moduleManager" title="I AHTRKLGKLDFJ KKK NIWJ HER"
-      >Module Manager</a
-    >
-    <br />
+    <div style="display: flex; flex-wrap: wrap">
+      <a href="/control/chat" class="control">
+        <img src="/control_chat.png" alt="Chat" />
+        <p>Control Chat</p>
+      </a>
 
-    <a href="/control/alerts">Control Alerts</a>
-    <br />
-    <a href="/control/soundEffect">Control TTS Sound Effects</a>
+      <a href="/control/modtext" class="control">
+        <img src="/modtext.png" alt="Modtext" />
+        <p>Control Moderator Text</p>
+      </a>
+
+      <a href="/control/command" class="control">
+        <img src="/commands.png" alt="Commands" />
+        <p>Control Commands</p>
+      </a>
+
+      <a
+        href="/control/moduleManager"
+        title="I AHTRKLGKLDFJ KKK NIWJ HER"
+        class="control"
+      >
+        <img src="/modules_manager.png" alt="Module Manager" />
+        <p>Module Manager</p>
+      </a>
+
+      <a href="/control/alerts" class="control">
+        <img src="/alerts.png" alt="Alerts" />
+        <p>Control Alerts</p>
+      </a>
+
+      <a href="/control/soundEffect" class="control">
+        <img src="/sound_effects.png" alt="Sound Effects" />
+        <p>Control TTS Sound Effects</p>
+      </a>
+    </div>
   </body>
 </html>
