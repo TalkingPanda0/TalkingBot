@@ -31,7 +31,7 @@ export enum WatchTimeStatus {
 }
 
 export class UserManager {
-  private recentChatters: Map<string, User> = new Map();
+  public recentChatters: Map<string, User> = new Map();
   private watchTimeTracker: Map<string, WatchTimeStatus> = new Map();
   private bot: TalkingBot;
   private interval: Timer | null = null;

@@ -49,6 +49,7 @@ declare module "botModule" {
   }
 
   export class UserManager {
+    public recentChatters: Map<string, User>;
     public getUser(data: UserData): Promise<User>;
 
     public tryGetUser(userId: string, platform: string): Promise<User | null>;
