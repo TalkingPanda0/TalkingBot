@@ -83,7 +83,7 @@ app.get("/login", async (_, res) => {
   res.redirect(CONFIG.discord.loginUrl);
 });
 
-async function checkForMod(
+export async function checkForMod(
   req: Request,
   res: Response,
 ): Promise<string | null> {

@@ -97,7 +97,7 @@ export interface ModuleContext {
 
   onStreamOnline(Listener: Listener): void;
 
-  registerRoute(method: "GET" | "POST" | "PUT" | "DELETE", path: string, handler: RequestHandler): void;
+  registerRoute(method: "GET" | "POST" | "PUT" | "DELETE", path: string, handler: RequestHandler,modOnly: boolean | undefined): void;
   onStreamOffline(Listener: Listener): void;
 
   bot: TalkingBot;

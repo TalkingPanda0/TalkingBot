@@ -17,6 +17,7 @@ import path from "path";
 import { toPascalCase } from "../shared/util.ts";
 import { Message } from "discord.js";
 import { NextFunction, Request, RequestHandler, Response } from "express";
+import { checkForMod } from "./main.ts";
 
 const modulesDir = path.resolve(__dirname, "../../config/modules");
 
@@ -31,7 +32,10 @@ export class ModuleManager {
   private discordMessageListeners: DiscordMessageListener[] = [];
   private channelRedemptionListeners: Map<string, ChannelRedemptionListener> =
     new Map();
-  private routeHandlers: Map<string, RequestHandler> = new Map();
+  private routeHandlers: Map<
+    string,
+    { handler: RequestHandler; modOnly: boolean | undefined }
+  > = new Map();
   private onlineListeners: Listener[] = [];
   private offlineListeners: Listener[] = [];
   private bot: TalkingBot;
@@ -124,10 +128,14 @@ export default ${Name};`;
     }));
   }
 
-  public handleRoute(req: Request, res: Response, next: NextFunction) {
-    const handler = this.routeHandlers.get(`${req.method} ${req.path}`);
-    if (!handler) return next();
-    Promise.resolve(handler(req, res, next)).catch(next);
+  public async handleRoute(req: Request, res: Response, next: NextFunction) {
+    const route = this.routeHandlers.get(`${req.method} ${req.path}`);
+    if (!route) return next();
+    if (route.modOnly) {
+      const discordId = await checkForMod(req, res);
+      if (!discordId) return;
+    }
+    Promise.resolve(route.handler(req, res, next)).catch(next);
   }
 
   private getContext(): {
@@ -188,8 +196,12 @@ export default ${Name};`;
     ) => {
       this.channelRedemptionListeners.set(rewardId, listener);
     };
-    const addRoute = (key: string, handler: RequestHandler) => {
-      this.routeHandlers.set(key, handler);
+    const addRoute = (
+      key: string,
+      handler: RequestHandler,
+      modOnly: boolean | undefined,
+    ) => {
+      this.routeHandlers.set(key, { handler, modOnly });
     };
     const removeRoute = (key: string) => {
       this.routeHandlers.delete(key);
@@ -223,9 +235,9 @@ export default ${Name};`;
       onChannelPointReward(rewardId, listener) {
         addChannelPointListener(rewardId, listener);
       },
-      registerRoute(method, path, handler) {
+      registerRoute(method, path, handler, modOnly) {
         const key = `${method} ${path}`;
-        addRoute(key, handler);
+        addRoute(key, handler, modOnly);
         cleanups.push(() => removeRoute(key));
       },
 
