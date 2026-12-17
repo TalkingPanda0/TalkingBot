@@ -16,7 +16,7 @@ import {
 
 type MessagePart =
   | { type: "text"; element: HTMLSpanElement }
-  | { type: "img"; element: HTMLImageElement };
+  | { type: "img"; element: HTMLImageElement; overlay: boolean };
 
 class EmoteWall {
   windowHeight = window.innerHeight;
@@ -160,13 +160,19 @@ interface BTTVUserInfo {
 interface SevenTVEmote {
   id: string;
   name: string;
+  flags: number; // first bit overlay second bit overrideconflicts
+}
+
+interface ExtraEmoteInfo {
+  url: string;
+  overlay: boolean;
 }
 
 interface EmoteSetUpdate {
   type: "emote_set.update";
   body: {
-    pushed?: { value: { id: string; name: string } }[];
-    pulled?: { old_value: { id: string; name: string } }[];
+    pushed?: { value: SevenTVEmote }[];
+    pulled?: { old_value: SevenTVEmote }[];
   };
 }
 
@@ -183,7 +189,7 @@ export class ChatHandler {
   disconnectList: HTMLDivElement | null = null;
   cheerEmotes: string[] = [];
   channelId?: string;
-  extraEmotes: Map<string, string> = new Map();
+  extraEmotes: Map<string, ExtraEmoteInfo> = new Map();
 
   parsers: Parser[] = [this.parseMentions, this.parseExtraEmotes];
   emoteWall: EmoteWall | null = null;
@@ -226,8 +232,11 @@ export class ChatHandler {
       await fetch("https://api.betterttv.net/3/cached/emotes/global")
     ).json();
 
-    function getBttvEmote(id: string) {
-      return `https://cdn.betterttv.net/emote/${id}/1x`;
+    function getBttvEmote(id: string): ExtraEmoteInfo {
+      return {
+        url: `https://cdn.betterttv.net/emote/${id}/1x`,
+        overlay: false,
+      };
     }
 
     channelInfo.channelEmotes.forEach((value) => {
@@ -251,7 +260,7 @@ export class ChatHandler {
       const data: EmoteSetUpdate = JSON.parse(event.data);
       if (data.body.pushed) {
         for (const { value: emote } of data.body.pushed) {
-          this.extraEmotes.set(emote.name, get7TvEmote(emote.id));
+          this.extraEmotes.set(emote.name, get7TvEmote(emote));
         }
       }
 
@@ -271,7 +280,7 @@ export class ChatHandler {
     ).json();
 
     globalEmotes.emotes.forEach((value) => {
-      this.extraEmotes.set(value.name, get7TvEmote(value.id));
+      this.extraEmotes.set(value.name, get7TvEmote(value));
     });
 
     const result = await fetch(
@@ -286,7 +295,9 @@ export class ChatHandler {
       await result.json();
 
     channel.emote_set.emotes.forEach((value) => {
-      this.extraEmotes.set(value.name, get7TvEmote(value.id));
+      // skip if overrideconflicts is not set and its conflicting
+      if (!(value.flags & 2) && this.extraEmotes.has(value.name)) return;
+      this.extraEmotes.set(value.name, get7TvEmote(value));
     });
 
     this.listenTo7tvEvents(channel.emote_set.id);
@@ -498,8 +509,24 @@ export class ChatHandler {
       senderElement.innerText += ": ";
     }
 
-    for (const part of messageParts) {
-      textElement.appendChild(part.element);
+    for (const [index, part] of messageParts.entries()) {
+      if (part.type == "img") {
+        // if last part is img get that box else create new box and append it to the text
+        let box;
+        if (
+          index > 0 &&
+          messageParts[index - 1].type == "img" &&
+          textElement.lastChild
+        ) {
+          box = textElement.lastChild;
+        } else {
+          box = document.createElement("div");
+          box.classList.add("emote-box");
+          textElement.appendChild(box);
+        }
+        // put this img in that box
+        box.appendChild(part.element);
+      } else textElement.appendChild(part.element);
     }
 
     senderElement.appendChild(textElement);
@@ -571,7 +598,8 @@ export class ChatHandler {
     }
   }
 
-  private createRawText(text: string): HTMLSpanElement {
+  private createRawText(text: string): HTMLSpanElement | null {
+    if (text.trim() == "") return null;
     const span = document.createElement("span");
     span.innerText = text;
     return span;
@@ -587,11 +615,14 @@ export class ChatHandler {
       const wordResult = this.parseWord(word);
       if (wordResult) {
         //if (firstElement) span.innerText = currentText.join(" ");
-        if (currentText.length != 0)
-          parts.push({
-            type: "text",
-            element: this.createRawText(currentText.join(" ")),
-          });
+        if (currentText.length != 0) {
+          const rawText = this.createRawText(currentText.join(" "));
+          if (rawText)
+            parts.push({
+              type: "text",
+              element: rawText,
+            });
+        }
 
         firstElement = false;
         currentText.length = 0;
@@ -603,11 +634,15 @@ export class ChatHandler {
 
       currentText.push(word);
     }
-    if (currentText.length != 0)
-      parts.push({
-        type: "text",
-        element: this.createRawText(currentText.join(" ")),
-      });
+    if (currentText.length != 0) {
+      const rawText = this.createRawText(currentText.join(" "));
+      if (rawText)
+        parts.push({
+          type: "text",
+          element: rawText,
+        });
+    }
+
     return parts;
   }
 
@@ -630,7 +665,7 @@ export class ChatHandler {
   }
 
   private createEmote(emoteId: string): HTMLImageElement {
-    return this.createEmoteUrl(
+    return this.createEmoteImg(
       buildEmoteImageUrl(emoteId, {
         size: "3.0",
         backgroundType: "dark",
@@ -639,7 +674,15 @@ export class ChatHandler {
     );
   }
 
-  private createEmoteUrl(url: string): HTMLImageElement {
+  private createExtraEmoteImg(emote: ExtraEmoteInfo): HTMLImageElement {
+    const emoteElement = this.createEmoteImg(emote.url);
+    if (emote.overlay) {
+      emoteElement.classList.add("emote-overlay");
+    }
+    return emoteElement;
+  }
+
+  private createEmoteImg(url: string): HTMLImageElement {
     const image = document.createElement("img");
 
     image.classList.add("emote");
@@ -686,6 +729,7 @@ export class ChatHandler {
           result.push({
             type: "img",
             element: this.createEmote(parsedPart.id),
+            overlay: false,
           });
           break;
       }
@@ -763,11 +807,18 @@ export class ChatHandler {
     const emote = this.extraEmotes.get(input);
     if (!emote) return null;
     return {
-      result: { type: "img", element: this.createEmoteUrl(emote) },
+      result: {
+        type: "img",
+        element: this.createExtraEmoteImg(emote),
+        overlay: emote.overlay,
+      },
       leftOver: "",
     };
   }
 }
-function get7TvEmote(id: string) {
-  return `https://cdn.7tv.app/emote/${id}/1x.webp`;
+function get7TvEmote(emote: SevenTVEmote): ExtraEmoteInfo {
+  return {
+    url: `https://cdn.7tv.app/emote/${emote.id}/1x.webp`,
+    overlay: !!(emote.flags & 1),
+  };
 }
