@@ -238,7 +238,7 @@ declare module "botModule" {
       method: "GET" | "POST" | "PUT" | "DELETE",
       path: string,
       handler: RequestHandler,
-      modOnly: boolean | undefined,
+      modOnly?: boolean,
     ): void;
 
     bot: TalkingBot;
