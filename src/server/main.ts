@@ -60,7 +60,12 @@ app.use("/get", async (req, res) => {
       break;
     }
     case "/soundEffects": {
-      res.send(JSON.stringify(await getTTSSounds()));
+      res.send(await getTTSSounds());
+      break;
+    }
+
+    case "/docs": {
+      res.send(bot.commandHandler.getDocs());
       break;
     }
 

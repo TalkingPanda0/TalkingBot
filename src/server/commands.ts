@@ -14,13 +14,14 @@ import { exit } from "./main.ts";
 import { CreditType } from "./credits.ts";
 
 import { MessageData } from "botModule";
-import { OverlayMessageData } from "../shared/types.ts";
+import { OverlayMessageData, SubCommandDoc } from "../shared/types.ts";
 import { WatchTimeStatus } from "./users.ts";
 
 export interface Command {
   showOnChat?: boolean;
   timeout?: number; // in ms
   commandFunction: (data: MessageData) => void | Promise<void>;
+  info?: { docs: SubCommandDoc[]; modOnly?: boolean };
 }
 
 export class MessageHandler {
@@ -43,6 +44,19 @@ export class MessageHandler {
   }
   public init() {
     this.counter.init();
+  }
+
+  public getDocs(): {
+    command: string;
+    docs: SubCommandDoc[];
+    modOnly?: boolean;
+  }[] {
+    const result = [];
+    for (const [command, { info }] of this.commandMap) {
+      if (!info?.docs) continue;
+      result.push({ command, docs: info.docs, modOnly: info.modOnly });
+    }
+    return result;
   }
 
   private commandMap: Map<string, Command> = new Map([
@@ -95,6 +109,17 @@ export class MessageHandler {
           } catch (e) {
             console.error(e);
           }
+        },
+        info: {
+          docs: [
+            {
+              md: "Shows the top 3 watchers",
+            },
+            {
+              subCommand: "offline",
+              md: "Shows the top 3 people who have spent time in offline chat",
+            },
+          ],
         },
       },
     ],
@@ -152,6 +177,37 @@ export class MessageHandler {
             );
           }
         },
+        info: {
+          docs: [
+            {
+              md: "Shows the time you spent watching the stream",
+            },
+            {
+              args: [
+                {
+                  name: "user",
+                  md: "The person you want to see the watch time of",
+                  optional: false,
+                },
+              ],
+              md: "Shows the time `user` spent watching the stream",
+            },
+            {
+              subCommand: "offline",
+              md: "Shows the time you spent in offline chat",
+            },
+            {
+              args: [
+                {
+                  name: "user",
+                  md: "The person you want to see the offline chat time of",
+                  optional: false,
+                },
+              ],
+              md: "Shows the time `user` spent in offline chat",
+            },
+          ],
+        },
       },
     ],
     [
@@ -182,6 +238,37 @@ export class MessageHandler {
             true,
           );
         },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              modOnly: false,
+              args: [
+                {
+                  name: "counter",
+                  md: "The counter you want to see the current value of",
+                  optional: false,
+                },
+              ],
+              md: "Shows the current value of `counter`",
+            },
+            {
+              args: [
+                {
+                  name: "counter",
+                  md: "The counter you want to set the value of",
+                  optional: false,
+                },
+                {
+                  name: "value",
+                  md: "The value to set `counter` to can be any number or a number prefixed by + or - to add or subtract from the value",
+                  optional: false,
+                },
+              ],
+              md: "Sets the value of `counter` to `value`",
+            },
+          ],
+        },
       },
     ],
     [
@@ -207,6 +294,9 @@ export class MessageHandler {
             true,
           );
         },
+        info: {
+          docs: [{ md: "Shows how long the stream has been going for" }],
+        },
       },
     ],
     [
@@ -230,6 +320,13 @@ export class MessageHandler {
             `"${stream.title}" - ${stream.gameName}: ${stream.tags}`,
             true,
           );
+        },
+        info: {
+          docs: [
+            {
+              md: "Shows the current stream title, game and tags",
+            },
+          ],
         },
       },
     ],
@@ -263,6 +360,13 @@ export class MessageHandler {
             );
           }
         },
+        info: {
+          docs: [
+            {
+              md: "Shows how long you have been following the streamer for",
+            },
+          ],
+        },
       },
     ],
     [
@@ -292,6 +396,26 @@ export class MessageHandler {
 
           data.reply(`Command ${commandName} has been editted`, true);
           this.writeCustomCommands();
+        },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              args: [
+                {
+                  name: "command",
+                  md: "The simple custom command you want to edit",
+                  optional: false,
+                },
+                {
+                  name: "response",
+                  md: "The response you want `command` to have",
+                  optional: false,
+                },
+              ],
+              md: "Sets the response of `command` to `response`",
+            },
+          ],
         },
       },
     ],
@@ -323,6 +447,31 @@ export class MessageHandler {
           data.reply(`argument ${commandName} has been added`, true);
 
           this.writeCustomCommands();
+        },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              args: [
+                {
+                  name: "command",
+                  md: "The command you want to add a subcommand to",
+                  optional: false,
+                },
+                {
+                  name: "arg",
+                  md: "The argument that needs to be given to `command` to run this command.",
+                  optional: false,
+                },
+                {
+                  name: "response",
+                  md: "The response this subcommand will have",
+                  optional: false,
+                },
+              ],
+              md: "Adds a subcommand to `command` that has response `response` and can be run like `command arg`",
+            },
+          ],
         },
       },
     ],
@@ -356,6 +505,26 @@ export class MessageHandler {
           data.reply(`Command ${commandName} has been added to`, true);
           this.writeCustomCommands();
         },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              args: [
+                {
+                  name: "command",
+                  md: "The simple custom command you want to add to",
+                  optional: false,
+                },
+                {
+                  name: "response",
+                  md: "The response you want to add to `command`",
+                  optional: false,
+                },
+              ],
+              md: "Adds `response` to `command`'s current response",
+            },
+          ],
+        },
       },
     ],
     [
@@ -385,6 +554,26 @@ export class MessageHandler {
           data.reply(`Command ${commandName} has been added`, true);
           this.writeCustomCommands();
         },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              args: [
+                {
+                  name: "command",
+                  md: "The simple custom command you want to create",
+                  optional: false,
+                },
+                {
+                  name: "response",
+                  md: "The response you want `command` to have",
+                  optional: false,
+                },
+              ],
+              md: "Creates a simple custom command `command` that responds with `response`",
+            },
+          ],
+        },
       },
     ],
     [
@@ -403,6 +592,21 @@ export class MessageHandler {
             return;
           }
         },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              args: [
+                {
+                  name: "command",
+                  md: "The simple custom command you want to see",
+                  optional: false,
+                },
+              ],
+              md: "Shows the response of `command`",
+            },
+          ],
+        },
       },
     ],
     [
@@ -419,6 +623,21 @@ export class MessageHandler {
             data.reply(`${commandName} is not a command`, true);
           }
         },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              args: [
+                {
+                  name: "command",
+                  md: "The simple custom command you want to delete",
+                  optional: false,
+                },
+              ],
+              md: "Deletes `command`",
+            },
+          ],
+        },
       },
     ],
     [
@@ -434,6 +653,21 @@ export class MessageHandler {
           } else {
             data.reply(`${alias} is not an alias`, true);
           }
+        },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              args: [
+                {
+                  name: "alias",
+                  md: "The command alias you want to delete",
+                  optional: false,
+                },
+              ],
+              md: "Deletes `alias`",
+            },
+          ],
         },
       },
     ],
@@ -467,20 +701,25 @@ export class MessageHandler {
           this.writeCustomCommands();
           return;
         },
-      },
-    ],
-    [
-      "!listcmd",
-      {
-        showOnChat: false,
-        commandFunction: (data) => {
-          const aliases = Array.from(this.commandAliasMap.keys()).join(", ");
-          const custom = Array.from(this.customCommandMap.keys()).join(", ");
-          const builtin = Array.from(this.commandMap.keys()).join(", ");
-          data.reply(
-            `Builtin Commands: ${builtin}, Custom Commands: ${custom},${aliases}`,
-            true,
-          );
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              args: [
+                {
+                  name: "alias",
+                  md: "The alias you want for `command`",
+                  optional: false,
+                },
+                {
+                  name: "command",
+                  md: "The command you want to add an alias for",
+                  optional: false,
+                },
+              ],
+              md: "Creates an alias so that running `alias` is same as `command`",
+            },
+          ],
         },
       },
     ],
@@ -504,6 +743,21 @@ export class MessageHandler {
             await this.bot.broadcastMessage("Couldn't change title");
             console.error(e);
           }
+        },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              md: "Sets the stream title to `title`",
+              args: [
+                {
+                  name: "title",
+                  optional: false,
+                  md: "The title you want to set the stream title, will fail if it doesnt comply with twitch's TOS",
+                },
+              ],
+            },
+          ],
         },
       },
     ],
@@ -536,6 +790,21 @@ export class MessageHandler {
               game.boxArtUrl.replace("52x72", "520x720"),
             );
           data.reply(`Game has been changed to "${game.name}"`, true);
+        },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              md: "Sets the stream category to `game`",
+              args: [
+                {
+                  name: "game",
+                  optional: false,
+                  md: "The game you want to set the stream category",
+                },
+              ],
+            },
+          ],
         },
       },
     ],
@@ -593,6 +862,36 @@ export class MessageHandler {
               return;
           }
         },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              md: "Shows the current stream tags",
+            },
+            {
+              subCommand: "add",
+              args: [
+                {
+                  name: "tag",
+                  md: "The tag you want to add to the stream tags",
+                  optional: false,
+                },
+              ],
+              md: "Add `tag` to the stream tags will fail if there is already too many tags",
+            },
+            {
+              subCommand: "remove",
+              args: [
+                {
+                  name: "tag",
+                  md: "The tag you want to remove from the stream tags",
+                  optional: false,
+                },
+              ],
+              md: "Removes `tag` from the stream tags",
+            },
+          ],
+        },
       },
     ],
     [
@@ -608,6 +907,20 @@ export class MessageHandler {
             color: data.color,
             isImportant: false,
           });
+        },
+        info: {
+          docs: [
+            {
+              args: [
+                {
+                  name: "message",
+                  md: "The message you want to send",
+                  optional: false,
+                },
+              ],
+              md: "Sends `message` to TTS, will not work if TTS is not enabled by moderators",
+            },
+          ],
         },
       },
     ],
@@ -647,6 +960,25 @@ export class MessageHandler {
               return;
           }
         },
+        info: {
+          modOnly: true,
+          docs: [
+            { subCommand: "enable", md: "Enables the `!tts` command" },
+            { subCommand: "disable", md: "Disables the `!tts` command" },
+            { subCommand: "skip", md: "Skips the current tts being played" },
+            {
+              subCommand: "say",
+              args: [
+                {
+                  name: "message",
+                  md: "The message you want to send",
+                  optional: false,
+                },
+              ],
+              md: "Sends a message to tts",
+            },
+          ],
+        },
       },
     ],
     [
@@ -657,6 +989,14 @@ export class MessageHandler {
           if (!data.isUserMod) return;
           await data.reply("Restarting", true);
           await exit();
+        },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              md: "Shuts down the bot, relies on service managment system for a restart.",
+            },
+          ],
         },
       },
     ],
@@ -673,6 +1013,13 @@ export class MessageHandler {
             `You are at level ${currentLevel}, you have ${user.xp - currentLevelPoints}/${levelToXp(xpToLevel(user.xp) + 1) - currentLevelPoints} xp.`,
             true,
           );
+        },
+        info: {
+          docs: [
+            {
+              md: "Shows your current xp and level",
+            },
+          ],
         },
       },
     ],
@@ -699,6 +1046,25 @@ export class MessageHandler {
               data.reply(`Updated your color to ${data.message}.`, true);
               break;
           }
+        },
+        info: {
+          docs: [
+            { md: "Shows your current color" },
+            {
+              subCommand: "clear",
+              md: "Clears your custom color from TalkingBot",
+            },
+            {
+              args: [
+                {
+                  name: "color",
+                  md: "Any html color you want to have in the chat overlay",
+                  optional: false,
+                },
+              ],
+              md: "Sets your custom color to `color`",
+            },
+          ],
         },
       },
     ],
@@ -735,6 +1101,26 @@ export class MessageHandler {
             else data.reply(`${username} is currently not nicknamed.`, true);
           }
         },
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              args: [
+                {
+                  name: "user",
+                  md: "The username of the person you want to nickname",
+                  optional: false,
+                },
+                {
+                  name: "nickname",
+                  md: "Nickname of `user`, can be any string",
+                  optional: false,
+                },
+              ],
+              md: "Sets `user`'s custom nickname to `nickname`",
+            },
+          ],
+        },
       },
     ],
     [
@@ -749,18 +1135,20 @@ export class MessageHandler {
           await this.bot.userManager.setCustomName(data, null);
           data.reply(`${username} is now not nicknamed.`, true);
         },
-      },
-    ],
-    [
-      "!commands",
-      {
-        showOnChat: false,
-        commandFunction: (data) => {
-          const commands =
-            Array.from(this.commandMap.keys()).join(", ") +
-            Array.from(this.customCommandMap.keys()).join(", ") +
-            Array.from(this.commandAliasMap.keys()).join(", ");
-          data.reply(`Commands: ${commands}`, true);
+        info: {
+          modOnly: true,
+          docs: [
+            {
+              args: [
+                {
+                  name: "user",
+                  md: "The username of the person you want to remove the nickname of",
+                  optional: false,
+                },
+              ],
+              md: "Clears `user`'s custom nickname",
+            },
+          ],
         },
       },
     ],
@@ -823,7 +1211,12 @@ export class MessageHandler {
       const customCommand = this.customCommandMap.get(commandName);
       if (customCommand != null) {
         commandMessage = commandMessage.replace(commandName, "").trim();
-        return await this.runCommand(data, commandName, customCommand,commandMessage);
+        return await this.runCommand(
+          data,
+          commandName,
+          customCommand,
+          commandMessage,
+        );
       }
       const builtinCommand = this.commandMap.get(commandName);
       if (builtinCommand == null) return commandName.startsWith("!");

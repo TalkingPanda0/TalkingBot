@@ -148,16 +148,30 @@ declare module "botModule" {
     banUser: (reason: string, duration?: number) => void | Promise<void>;
   }
 
+  export interface CommandArgument {
+    name: string;
+    md: string;
+    optional: boolean;
+  }
+
+  export interface SubCommandDoc {
+    subCommand?: string;
+    args?: CommandArgument[];
+    md: string;
+    modOnly?: boolean;
+  }
+
   export interface Command {
     /*
      * If this command should show up on the stream chat overlay.
      */
-    showOnChat: boolean;
+    showOnChat?: boolean;
     /*
      * The minumum amount of miliseconds between this commands executions. Moderator's bypass this timeout.
      */
     timeout?: number;
     commandFunction: (data: MessageData) => void | Promise<void>;
+    info?: { docs: SubCommandDoc[]; modOnly?: boolean };
   }
 
   export type MessageListener = (data: MessageData) => void;

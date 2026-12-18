@@ -128,3 +128,16 @@ export interface File {
   name: string;
   type: string;
 }
+
+export interface CommandArgument {
+  name: string;
+  md: string;
+  optional: boolean;
+}
+
+export interface SubCommandDoc {
+  subCommand?: string;
+  args?: CommandArgument[];
+  md: string;
+  modOnly?: boolean;
+}

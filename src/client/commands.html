@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <title>TalkingBot Commands</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Oxygen,
+          Ubuntu,
+          Cantarell,
+          "Open Sans",
+          "Helvetica Neue",
+          sans-serif,
+          Arial,
+          Helvetica,
+          sans-serif;
+        background-color: #1e1e1e;
+        color: white;
+        font-size: clamp(15px, 4.2vw, 20px);
+        text-align: center;
+        margin: 0;
+        padding: 12px 44px 12px 12px;
+        box-sizing: border-box;
+      }
+
+      .name {
+        color: #45aeae;
+      }
+
+      .modOnly .name {
+        color: #ae4545;
+      }
+
+
+      .command {
+        display: flex;
+      }
+      .command {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+      }
+
+      .commandBody {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 6px;
+        row-gap: 2px;
+        flex: 1 1 auto;
+        min-width: 0;
+        text-align: left;
+      }
+
+      .commandHeader {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .commandHeader::after {
+        padding: 0 5px;
+        content: ":";
+      }
+
+      .args {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding-left: 5px;
+      }
+
+      .md {
+        flex: 1 1 12em;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .badge {
+        flex: 0 0 auto;
+        margin-left: auto;
+        width: clamp(18px, 5vw, 24px);
+        height: clamp(18px, 5vw, 24px);
+      }
+
+      #modOnlyToggle {
+        position: fixed;
+        top: 8px;
+        right: 8px;
+        z-index: 20;
+        cursor: pointer;
+        width: clamp(24px, 7vw, 30px);
+        height: clamp(24px, 7vw, 30px);
+      }
+
+      .argMd {
+        display: none;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: 240px;
+        background-color: #2b313b;
+        color: #f3f4f6;
+        border: 1px solid #3f4754;
+        border-radius: 6px;
+        padding: 0.45em 0.7em;
+        font-size: 14px;
+        line-height: 1.35;
+        text-align: left;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+        z-index: 10;
+        pointer-events: none;
+        max-width: min(240px, 80vw);
+      }
+
+      .commandContainer:not(:last-child) {
+        border-bottom: 1px solid #d3d3d31c;
+      }
+
+      .arg {
+        position: relative;
+        display: inline-block;
+        cursor: help;
+        text-align: center;
+        background-color: #1e232a;
+        border-radius: 6px;
+        margin: 0;
+        padding: 0.2em 0.4em;
+        font-size: 70%;
+      }
+
+      .arg:hover .argMd,
+      .arg:focus-within .argMd {
+        display: block;
+      }
+
+      .arg.optional {
+        border: 1px dashed #4f5b6b;
+        opacity: 0.85;
+      }
+
+      @media (max-width: 600px) {
+        .argMd {
+          position: fixed;
+          left: 12px;
+          right: 12px;
+          bottom: 12px;
+          top: auto;
+          transform: none;
+          width: auto;
+          max-width: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <template id="commandTemplate">
+      <div class="commandContainer">
+        <div class="command">
+          <div class="commandBody">
+            <div class="commandHeader">
+              <div class="name">!echo</div>
+              <div class="args"></div>
+            </div>
+            <div class="md">Says the message</div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="argTemplate">
+      <span class="arg">
+        <span class="argName">Message</span>
+        <span class="argMd">The message to be echoed</span>
+      </span>
+    </template>
+
+    <img
+      id="modOnlyToggle"
+      style="opacity: 0.5;"
+      src="https://static-cdn.jtvnw.net/badges/v1/3267646d-33f0-4b17-b3df-f923a41db1d0/3"
+    />
+
+    <div id="commandList"></div>
+    <script src="commands.ts" type="module"></script>
+  </body>
+</html>

@@ -28,20 +28,21 @@
     "express": "^5.3.0",
     "express-fileupload": "^1.6.0",
     "fabric": "^7.4.0",
-    "form-data": "^4.0.6",
+    "form-data": "^4.0.7",
     "html2canvas": "^1.4.1",
     "jsonwebtoken": "^9.0.3",
+    "marked": "^18.4.2",
     "monaco-editor": "^0.56.0",
     "socket.io": "^4.8.4",
     "socket.io-client": "^4.8.4",
-    "sweetalert2": "^11.26.25",
+    "sweetalert2": "^11.26.28",
     "twitch-player": "^2.0.2",
     "types": "^0.1.1",
-    "vite": "^8.3.8"
+    "vite": "^8.4.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.4.5",
     "@types/compression": "^1.8.1",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
@@ -49,15 +50,15 @@
     "@types/express-fileupload": "^1.5.1",
     "@types/fabric": "^5.3.11",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^22.20.5",
+    "@types/node": "^22.20.8",
     "@types/seedrandom": "^3.0.8",
     "drizzle-kit": "^1.0.0-rc.5-ab785fc",
-    "eslint": "^10.15.0",
-    "globals": "^17.14.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "jiti": "^2.7.0",
-    "sass-embedded": "^1.108.2",
-    "tsx": "^4.23.15",
+    "sass-embedded": "^1.109.0",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "typescript-eslint": "^8.72.2"
+    "typescript-eslint": "^8.76.0"
   }
 }
